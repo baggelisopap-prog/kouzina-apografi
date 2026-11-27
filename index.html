@@ -1,0 +1,639 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#F4F1EA">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Απογραφή">
+<title>Απογραφή Κουζίνας</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%232F5D46'/><path d='M18 33l9 9 19-20' stroke='white' stroke-width='7' fill='none' stroke-linecap='round' stroke-linejoin='round'/></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#F4F1EA; --card:#FFFFFF; --ink:#1D1B17; --muted:#77716A; --line:#E6E0D5;
+  --herb:#2F5D46; --herb-soft:#E3EEE7; --amber:#B7791F; --amber-soft:#FBF0DC;
+  --red:#B03A2E; --red-soft:#F8E3DF; --chip:#EAE5DB;
+  --r:16px; --shadow:0 1px 2px rgba(29,27,23,.06),0 4px 16px rgba(29,27,23,.05);
+  --safe-b:env(safe-area-inset-bottom,0px);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:Manrope,system-ui,-apple-system,"Segoe UI",sans-serif;font-size:15px}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+input,select{font:inherit;color:inherit}
+.hidden{display:none!important}
+.wrap{max-width:760px;margin:0 auto;padding:0 14px}
+
+/* top bar */
+header.top{position:sticky;top:0;z-index:20;background:rgba(244,241,234,.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+header.top .wrap{display:flex;align-items:center;gap:10px;height:58px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:17px;letter-spacing:-.2px}
+.logo{width:30px;height:30px;border-radius:9px;background:var(--herb);display:grid;place-items:center}
+.sync{margin-left:auto;font-size:12px;color:var(--muted);display:flex;align-items:center;gap:6px}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--herb)}
+.dot.busy{background:var(--amber);animation:pulse 1s infinite}
+.dot.err{background:var(--red)}
+@keyframes pulse{50%{opacity:.35}}
+
+/* bottom nav */
+nav.tabs{position:fixed;bottom:0;left:0;right:0;z-index:30;background:var(--card);border-top:1px solid var(--line);padding-bottom:var(--safe-b)}
+nav.tabs .wrap{display:grid;grid-template-columns:repeat(4,1fr);height:62px}
+nav.tabs button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:11.5px;font-weight:600;color:var(--muted)}
+nav.tabs button svg{width:22px;height:22px}
+nav.tabs button.on{color:var(--herb)}
+main{padding:14px 0 calc(150px + var(--safe-b))}
+
+h2{font-size:22px;letter-spacing:-.4px;margin:6px 0 4px}
+.sub{color:var(--muted);font-size:13.5px;margin:0 0 14px;line-height:1.45}
+.card{background:var(--card);border-radius:var(--r);box-shadow:var(--shadow);padding:16px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:48px;padding:0 18px;border-radius:12px;font-weight:700;background:var(--herb);color:#fff}
+.btn.ghost{background:var(--chip);color:var(--ink)}
+.btn.danger{background:var(--red-soft);color:var(--red)}
+.btn.block{width:100%}
+.btn:disabled{opacity:.5}
+.field{display:flex;flex-direction:column;gap:6px;margin-bottom:12px}
+.field label{font-size:12.5px;font-weight:700;color:var(--muted)}
+.field input,.field select{height:48px;border:1px solid var(--line);border-radius:12px;padding:0 14px;background:#fff;font-size:16px}
+.link{color:var(--herb);font-weight:700;font-size:14px}
+
+/* progress */
+.prog{display:flex;align-items:center;gap:12px;margin:4px 0 12px}
+.bar{flex:1;height:10px;background:var(--chip);border-radius:99px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--herb);border-radius:99px;transition:width .3s}
+.prog b{font-size:14px;white-space:nowrap}
+
+/* toolbar */
+.tools{display:flex;gap:8px;margin-bottom:10px}
+.seg{display:flex;background:var(--chip);border-radius:12px;padding:3px}
+.seg button{height:38px;padding:0 12px;border-radius:9px;font-weight:700;font-size:13px;color:var(--muted)}
+.seg button.on{background:#fff;color:var(--ink);box-shadow:var(--shadow)}
+.search{flex:1;height:44px;border:1px solid var(--line);border-radius:12px;padding:0 12px;background:#fff;font-size:16px;min-width:0}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:2px 0 12px;scrollbar-width:none;position:sticky;top:58px;z-index:10;background:var(--bg)}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;height:34px;padding:0 12px;border-radius:99px;background:var(--chip);font-size:13px;font-weight:700;display:flex;align-items:center;gap:6px}
+.chip small{font-weight:600;color:var(--muted)}
+.chip.done{background:var(--herb-soft);color:var(--herb)}
+.chip.on{background:var(--ink);color:#fff}
+.chip.on small{color:#cfc9bf}
+.hint{font-size:12.5px;color:var(--muted);background:var(--card);border-radius:12px;padding:10px 12px;margin-bottom:12px;line-height:1.45;border:1px dashed var(--line)}
+
+/* groups + items */
+.group{margin-bottom:18px;scroll-margin-top:110px}
+.gh{display:flex;align-items:baseline;justify-content:space-between;margin:6px 4px 8px}
+.gh h3{margin:0;font-size:13px;letter-spacing:.6px;text-transform:uppercase;color:var(--muted)}
+.gh span{font-size:12px;color:var(--muted);font-weight:700}
+.list{background:var(--card);border-radius:var(--r);box-shadow:var(--shadow);overflow:hidden}
+.item{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:12px;padding:12px 12px 12px 10px;border-top:1px solid var(--line);position:relative}
+.item:first-child{border-top:0}
+.item::before{content:"";position:absolute;left:0;top:10px;bottom:10px;width:4px;border-radius:0 4px 4px 0;background:transparent}
+.item.ok::before{background:var(--herb)}
+.item.low::before{background:var(--amber)}
+.item.out::before{background:var(--red)}
+.tick{width:42px;height:42px;border-radius:50%;border:2px solid #CFC8BB;display:grid;place-items:center;transition:all .15s}
+.tick svg{width:22px;height:22px;opacity:0;transform:scale(.6);transition:all .15s}
+.item.checked .tick{background:var(--herb);border-color:var(--herb)}
+.item.checked.low .tick{background:var(--amber);border-color:var(--amber)}
+.item.checked.out .tick{background:var(--red);border-color:var(--red)}
+.item.checked .tick svg{opacity:1;transform:none}
+.nm{min-width:0}
+.nm b{display:block;font-size:15px;font-weight:700;line-height:1.25}
+.nm small{display:block;color:var(--muted);font-size:12.5px;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.meta{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap}
+.tag{font-size:11.5px;font-weight:700;padding:2px 8px;border-radius:99px;background:var(--chip);color:var(--muted)}
+.tag.low{background:var(--amber-soft);color:var(--amber)}
+.tag.out{background:var(--red-soft);color:var(--red)}
+.tag.ok{background:var(--herb-soft);color:var(--herb)}
+.step{display:flex;align-items:center;background:var(--bg);border-radius:12px;height:42px}
+.step button{width:38px;height:42px;font-size:22px;font-weight:600;color:var(--ink)}
+.step input{width:44px;height:42px;border:0;background:transparent;text-align:center;font-weight:800;font-size:17px;padding:0}
+.step input::placeholder{color:#BDB5A8}
+
+/* sticky action */
+.action{position:fixed;left:0;right:0;bottom:calc(62px + var(--safe-b));z-index:25;padding:10px 0;background:linear-gradient(transparent,var(--bg) 35%)}
+.empty{text-align:center;padding:40px 10px;color:var(--muted)}
+.empty .big{font-size:42px;margin-bottom:8px}
+
+/* order */
+.oitem{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;padding:12px;border-top:1px solid var(--line)}
+.oitem:first-child{border-top:0}
+.oitem .q{font-weight:800;font-size:17px;text-align:right;white-space:nowrap}
+.oitem .q small{display:block;font-size:11.5px;font-weight:600;color:var(--muted)}
+.oitem.ordered .nm b{text-decoration:line-through;color:var(--muted)}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+.row .btn{flex:1;min-width:120px}
+
+/* history */
+.hist{display:flex;align-items:center;gap:12px;padding:14px;border-top:1px solid var(--line);width:100%;text-align:left}
+.hist:first-child{border-top:0}
+.hist .d{width:50px;text-align:center;flex:none}
+.hist .d b{display:block;font-size:20px;line-height:1}
+.hist .d small{font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase}
+.hist .x{flex:1;min-width:0}
+.hist .x b{display:block}
+.hist .x small{color:var(--muted);font-size:12.5px}
+.badge{font-size:11px;font-weight:800;padding:3px 8px;border-radius:99px;background:var(--amber-soft);color:var(--amber)}
+
+/* settings */
+.srow{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;padding:10px 12px;border-top:1px solid var(--line)}
+.srow:first-child{border-top:0}
+.srow input.par{width:64px;height:40px;border:1px solid var(--line);border-radius:10px;text-align:center;font-weight:700;font-size:16px}
+.section{margin:22px 0 8px;font-size:13px;letter-spacing:.6px;text-transform:uppercase;color:var(--muted);font-weight:800}
+
+/* modal + toast */
+.scrim{position:fixed;inset:0;background:rgba(29,27,23,.45);z-index:50;display:flex;align-items:flex-end;justify-content:center}
+.sheet{background:var(--bg);width:100%;max-width:760px;max-height:88vh;overflow:auto;border-radius:22px 22px 0 0;padding:18px 16px calc(18px + var(--safe-b))}
+.sheet h3{margin:0 0 6px;font-size:19px}
+.toast{position:fixed;left:50%;bottom:calc(140px + var(--safe-b));transform:translateX(-50%);background:var(--ink);color:#fff;padding:12px 16px;border-radius:12px;font-weight:600;font-size:14px;z-index:60;max-width:90vw;box-shadow:var(--shadow)}
+
+/* login */
+.login{min-height:100vh;display:grid;place-items:center;padding:20px}
+.login .card{width:100%;max-width:400px;padding:26px 22px}
+.login .logo{width:52px;height:52px;border-radius:15px;margin-bottom:14px}
+.err{color:var(--red);font-size:13.5px;font-weight:600;margin:4px 0 10px;min-height:1em}
+
+@media print{
+  header.top,nav.tabs,.action,.row,.noprint{display:none!important}
+  body{background:#fff}
+  main{padding:0}
+  .list,.card{box-shadow:none;border:1px solid #ccc}
+  .oitem{break-inside:avoid}
+}
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<section id="login" class="login hidden">
+  <div class="card">
+    <div class="logo"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
+    <h2 id="lgTitle">Απογραφή Κουζίνας</h2>
+    <p class="sub" id="lgSub">Συνδεθείτε με το email σας.</p>
+    <form id="lgForm">
+      <div class="field"><label>Email</label><input id="lgEmail" type="email" autocomplete="email" required></div>
+      <div class="field" id="lgPassWrap"><label>Κωδικός</label><input id="lgPass" type="password" autocomplete="current-password" minlength="6"></div>
+      <div class="err" id="lgErr"></div>
+      <button class="btn block" id="lgBtn" type="submit">Είσοδος</button>
+    </form>
+    <div style="display:flex;justify-content:space-between;margin-top:16px">
+      <button class="link" id="lgToggle">Νέος λογαριασμός</button>
+      <button class="link" id="lgForgot">Ξέχασα τον κωδικό</button>
+    </div>
+  </div>
+</section>
+
+<!-- NO ACCESS -->
+<section id="noaccess" class="login hidden">
+  <div class="card">
+    <h2>Χωρίς πρόσβαση</h2>
+    <p class="sub">Ο λογαριασμός <b id="naEmail"></b> δεν έχει εγκριθεί ακόμα. Ζητήστε από τον υπεύθυνο να προσθέσει το email σας στις Ρυθμίσεις → Προσωπικό.</p>
+    <button class="btn block ghost" data-logout>Αποσύνδεση</button>
+  </div>
+</section>
+
+<!-- APP -->
+<div id="app" class="hidden">
+  <header class="top"><div class="wrap">
+    <div class="brand"><div class="logo"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>Απογραφή</div>
+    <div class="sync"><span class="dot" id="syncDot"></span><span id="syncTxt">Συγχρονισμένο</span></div>
+  </div></header>
+
+  <main><div class="wrap" id="view"></div></main>
+  <div class="action hidden" id="action"><div class="wrap" id="actionInner"></div></div>
+
+  <nav class="tabs"><div class="wrap">
+    <button data-tab="count" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8.5 11.5l2.2 2.2 4.8-4.7M8.5 17h7"/></svg>Μέτρηση</button>
+    <button data-tab="order"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h2.5l2.2 11h10.6L20.5 7H7"/><circle cx="9.5" cy="19.5" r="1.5"/><circle cx="17" cy="19.5" r="1.5"/></svg>Παραγγελία</button>
+    <button data-tab="history"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Ιστορικό</button>
+    <button data-tab="settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>Ρυθμίσεις</button>
+  </div></nav>
+</div>
+
+<script type="module">
+import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+
+/* ---- Supabase (public publishable key; data is protected by Row Level Security) ---- */
+const SUPABASE_URL = 'https://ygzdlbnaqtngwsnjcodo.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_-rps5ej20k4Kff5JIicfpA_xZGQ9KRt';
+const sb = createClient(SUPABASE_URL, SUPABASE_KEY, { auth: { persistSession: true, autoRefreshToken: true } });
+
+const LOC_ORDER = ['Αποθήκη','Ψυγείο 1','Ψυγείο 2','ΚΤΨ 1','ΚΤΨ 2','Ντουλάπι κουζίνα','Ντουλάπι λάτζας','Διάφορα'];
+const CAT_ORDER = ['Αλλαντικά, Κρέατα & Θαλασσινά','Γαλακτοκομικά & Τυριά','Αυγά & Γαλακτοκομικά','Κατεψυγμένα Λαχανικά & Φρούτα','Αρτοσκευάσματα & Ζύμες','Σάλτσες, Καρυκεύματα & Ξύδια','Έλαια & Λίπη','Αλάτι & Μπαχαρικά','Ζαχαροπλαστική, Πραλίνες & Άλευρα','Σνακ','Αναλώσιμα Κουζίνας & Take-Away','Καθαριστικά & Είδη Καθαριότητας'];
+
+const S = {
+  user:null, me:null, items:[], draft:null, lines:new Map(), prev:new Map(),
+  tab:'count', group:localStorage.getItem('inv_group')||'location', q:'', onlyOpen:false,
+  pending:new Map(), timers:new Map(), staff:[]
+};
+const $ = s => document.querySelector(s);
+const esc = s => String(s??'').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt = n => n==null||n==='' ? '' : (Math.round(n*100)/100).toLocaleString('el-GR');
+const num = v => { if(v===''||v==null) return null; const n = parseFloat(String(v).replace(',','.')); return isNaN(n)||n<0 ? null : n; };
+const orderOf = (key, list) => { const i = list.indexOf(key); return i<0 ? 999 : i; };
+
+function toast(msg){ const t=document.createElement('div'); t.className='toast'; t.textContent=msg; document.body.appendChild(t); setTimeout(()=>t.remove(),2600); }
+function sync(state){ const d=$('#syncDot'), t=$('#syncTxt'); d.className='dot'+(state==='busy'?' busy':state==='err'?' err':'');
+  t.textContent = state==='busy'?'Αποθήκευση…':state==='err'?'Εκτός σύνδεσης – θα σταλεί':'Συγχρονισμένο'; }
+function sheet(html){ const s=document.createElement('div'); s.className='scrim'; s.innerHTML=`<div class="sheet">${html}</div>`;
+  s.addEventListener('click',e=>{ if(e.target===s) s.remove(); }); document.body.appendChild(s); return s; }
+function confirmBox(title, text, okLabel='Συνέχεια', danger=false){
+  return new Promise(res=>{ const s=sheet(`<h3>${esc(title)}</h3><p class="sub">${text}</p><div class="row"><button class="btn ghost" data-no>Άκυρο</button><button class="btn ${danger?'danger':''}" data-ok>${esc(okLabel)}</button></div>`);
+    s.querySelector('[data-no]').onclick=()=>{s.remove();res(false)}; s.querySelector('[data-ok]').onclick=()=>{s.remove();res(true)}; });
+}
+
+/* ================= AUTH ================= */
+let signupMode=false;
+$('#lgToggle').onclick=()=>{ signupMode=!signupMode;
+  $('#lgTitle').textContent = signupMode?'Νέος λογαριασμός':'Απογραφή Κουζίνας';
+  $('#lgSub').textContent = signupMode?'Φτιάξτε κωδικό (τουλάχιστον 6 χαρακτήρες). Μετά ο υπεύθυνος εγκρίνει το email σας.':'Συνδεθείτε με το email σας.';
+  $('#lgBtn').textContent = signupMode?'Δημιουργία λογαριασμού':'Είσοδος';
+  $('#lgToggle').textContent = signupMode?'Έχω ήδη λογαριασμό':'Νέος λογαριασμός'; $('#lgErr').textContent=''; };
+$('#lgForgot').onclick=async()=>{ const email=$('#lgEmail').value.trim(); if(!email){ $('#lgErr').textContent='Γράψτε πρώτα το email σας.'; return; }
+  const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo: location.origin+location.pathname });
+  $('#lgErr').textContent = error ? error.message : 'Στάλθηκε email για αλλαγή κωδικού.'; };
+$('#lgForm').onsubmit=async e=>{ e.preventDefault(); const email=$('#lgEmail').value.trim(), password=$('#lgPass').value;
+  $('#lgBtn').disabled=true; $('#lgErr').textContent='';
+  try{
+    if(signupMode){ const { data, error } = await sb.auth.signUp({ email, password, options:{ emailRedirectTo: location.origin+location.pathname } });
+      if(error) throw error;
+      if(!data.session) $('#lgErr').textContent='Ελέγξτε το email σας για επιβεβαίωση και μετά συνδεθείτε.';
+    } else { const { error } = await sb.auth.signInWithPassword({ email, password }); if(error) throw error; }
+  }catch(err){ $('#lgErr').textContent = /Invalid login/i.test(err.message)?'Λάθος email ή κωδικός.':err.message; }
+  $('#lgBtn').disabled=false; };
+document.addEventListener('click', async e=>{ if(e.target.closest('[data-logout]')){ await sb.auth.signOut(); location.reload(); } });
+
+sb.auth.onAuthStateChange(async (ev, session)=>{
+  if(ev==='PASSWORD_RECOVERY'){ const p=prompt('Νέος κωδικός (τουλάχιστον 6 χαρακτήρες):'); if(p){ const {error}=await sb.auth.updateUser({password:p}); toast(error?error.message:'Ο κωδικός άλλαξε.'); } }
+  if(ev==='INITIAL_SESSION' || ev==='SIGNED_IN' || ev==='SIGNED_OUT') boot(session);
+});
+
+let booted=false;
+async function boot(session){
+  if(!session){ show('login'); booted=false; return; }
+  if(booted && S.user?.id===session.user.id) return;
+  booted=true; S.user=session.user;
+  const { data:ok } = await sb.rpc('inv_is_staff');
+  if(!ok){ $('#naEmail').textContent=S.user.email; show('noaccess'); return; }
+  const { data:me } = await sb.from('inv_staff').select('*').eq('email', S.user.email.toLowerCase()).maybeSingle();
+  S.me = me || { email:S.user.email, role:'staff' };
+  show('app'); await loadAll(); render();
+}
+function show(id){ ['login','noaccess','app'].forEach(x=>$('#'+x).classList.toggle('hidden', x!==id)); }
+
+/* ================= DATA ================= */
+async function loadAll(){
+  sync('busy');
+  const [{data:items,error:e1},{data:counts,error:e2}] = await Promise.all([
+    sb.from('inv_items').select('*').order('sort_no'),
+    sb.from('inv_counts').select('*').order('started_at',{ascending:false}).limit(60)
+  ]);
+  if(e1||e2){ sync('err'); toast('Σφάλμα φόρτωσης: '+(e1||e2).message); return; }
+  S.items = items; S.counts = counts;
+  S.draft = counts.find(c=>c.status==='draft') || null;
+  const lastFinal = counts.find(c=>c.status==='final');
+  S.lastFinal = lastFinal || null;
+  S.lines = new Map(); S.prev = new Map();
+  const ids = [S.draft?.id, lastFinal?.id].filter(Boolean);
+  if(ids.length){
+    const { data:lines } = await sb.from('inv_count_lines').select('*').in('count_id', ids);
+    for(const l of lines||[]){
+      if(S.draft && l.count_id===S.draft.id) S.lines.set(l.item_id, l);
+      if(lastFinal && l.count_id===lastFinal.id && l.checked) S.prev.set(l.item_id, l.qty);
+    }
+  }
+  sync('ok');
+}
+async function refreshDraftLines(){
+  if(!S.draft || S.pending.size) return;
+  const { data:c } = await sb.from('inv_counts').select('*').eq('id', S.draft.id).maybeSingle();
+  if(!c || c.status!=='draft'){ await loadAll(); render(); return; }
+  const { data:lines } = await sb.from('inv_count_lines').select('*').eq('count_id', S.draft.id);
+  if(!lines || S.pending.size) return;
+  const before = JSON.stringify([...S.lines.values()].map(l=>[l.item_id,l.qty,l.checked,l.ordered]).sort());
+  S.lines = new Map(lines.map(l=>[l.item_id,l]));
+  const after = JSON.stringify([...S.lines.values()].map(l=>[l.item_id,l.qty,l.checked,l.ordered]).sort());
+  if(before!==after && (S.tab==='count'||S.tab==='order')) render(true);
+}
+setInterval(()=>{ if(document.visibilityState==='visible' && S.user) refreshDraftLines(); }, 15000);
+document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='visible' && S.user) refreshDraftLines(); });
+
+function queueSave(itemId){
+  const l = S.lines.get(itemId); if(!S.draft || !l) return;
+  S.pending.set(itemId, l); sync('busy');
+  clearTimeout(S.timers.get(itemId));
+  S.timers.set(itemId, setTimeout(flush, 450));
+}
+let flushing=false;
+async function flush(){
+  if(flushing || !S.pending.size) return; flushing=true;
+  const batch=[...S.pending.values()].map(l=>({ count_id:S.draft.id, item_id:l.item_id, qty:l.qty, checked:l.checked, ordered:!!l.ordered, par_at_count:l.par_at_count, updated_at:new Date().toISOString(), updated_by:S.user.email.toLowerCase() }));
+  const ids = batch.map(b=>b.item_id);
+  const { error } = await sb.from('inv_count_lines').upsert(batch, { onConflict:'count_id,item_id' });
+  flushing=false;
+  if(error){ sync('err'); setTimeout(flush, 5000); return; }
+  ids.forEach(id=>{ if(S.pending.get(id)===S.lines.get(id)) S.pending.delete(id); });
+  if(S.pending.size) flush(); else sync('ok');
+}
+window.addEventListener('online', flush);
+
+function setLine(item, patch){
+  const cur = S.lines.get(item.id) || { item_id:item.id, qty:null, checked:false, ordered:false, par_at_count:item.par };
+  const next = { ...cur, ...patch, par_at_count:item.par };
+  S.lines.set(item.id, next); queueSave(item.id); return next;
+}
+const statusOf = (qty, par) => qty==null ? '' : qty<=0 ? 'out' : qty<par ? 'low' : 'ok';
+const orderQty = (qty, par) => qty==null ? 0 : Math.max(0, par-qty);
+
+/* ================= RENDER ================= */
+document.querySelectorAll('nav.tabs button').forEach(b=>b.onclick=()=>{ S.tab=b.dataset.tab;
+  document.querySelectorAll('nav.tabs button').forEach(x=>x.classList.toggle('on',x===b)); render(); scrollTo(0,0); });
+
+function render(keepScroll){
+  const y = scrollY;
+  ({count:renderCount, order:renderOrder, history:renderHistory, settings:renderSettings})[S.tab]();
+  if(keepScroll) scrollTo(0,y);
+}
+function action(html){ const a=$('#action'); a.classList.toggle('hidden',!html); $('#actionInner').innerHTML=html||''; }
+
+/* ---------- COUNT ---------- */
+function activeItems(){ return S.items.filter(i=>i.active); }
+function grouped(items){
+  const key = S.group==='location'?'location':'category', order = S.group==='location'?LOC_ORDER:CAT_ORDER;
+  const m = new Map();
+  for(const it of items){ if(!m.has(it[key])) m.set(it[key],[]); m.get(it[key]).push(it); }
+  return [...m.entries()].sort((a,b)=>orderOf(a[0],order)-orderOf(b[0],order) || a[0].localeCompare(b[0],'el'));
+}
+function renderCount(){
+  const v=$('#view');
+  if(!S.draft){
+    const lf=S.lastFinal;
+    v.innerHTML=`<h2>Μέτρηση αποθεμάτων</h2>
+      <p class="sub">${activeItems().length} είδη σε ${new Set(activeItems().map(i=>i.location)).size} χώρους.</p>
+      <div class="card">
+        <p style="margin:0 0 14px;line-height:1.5">${lf?`Τελευταία μέτρηση: <b>${new Date(lf.finished_at||lf.started_at).toLocaleDateString('el-GR',{weekday:'long',day:'numeric',month:'long'})}</b> από ${esc(lf.finished_by||lf.started_by||'')}`:'Δεν έχει γίνει ακόμα καμία μέτρηση.'}</p>
+        <button class="btn block" id="startBtn">Ξεκίνα νέα μέτρηση</button>
+      </div>
+      <div class="hint" style="margin-top:14px">Η μέτρηση αποθηκεύεται σε κάθε πάτημα. Μπορούν να μετράνε ταυτόχρονα περισσότερα άτομα από διαφορετικά κινητά (π.χ. ένας στα ψυγεία, ένας στην αποθήκη).</div>`;
+    action('');
+    $('#startBtn').onclick=startCount; return;
+  }
+  const items = activeItems();
+  const done = items.filter(i=>S.lines.get(i.id)?.checked).length;
+  const q = S.q.trim().toLowerCase();
+  const visible = items.filter(i=>(!q || (i.product+' '+(i.brand||'')).toLowerCase().includes(q)) && (!S.onlyOpen || !S.lines.get(i.id)?.checked));
+  const groups = grouped(visible), allGroups = grouped(items);
+
+  v.innerHTML=`
+    <div class="prog"><div class="bar"><i style="width:${items.length?done/items.length*100:0}%"></i></div><b>${done} / ${items.length}</b></div>
+    <div class="tools">
+      <div class="seg"><button data-g="location" class="${S.group==='location'?'on':''}">Χώρος</button><button data-g="category" class="${S.group==='category'?'on':''}">Κατηγορία</button></div>
+      <input class="search" id="q" placeholder="Αναζήτηση…" value="${esc(S.q)}" type="search">
+    </div>
+    <div class="chips" id="chips">
+      <button class="chip ${S.onlyOpen?'on':''}" id="onlyOpen">Αμέτρητα <small>${items.length-done}</small></button>
+      ${allGroups.map(([g,arr])=>{ const d=arr.filter(i=>S.lines.get(i.id)?.checked).length;
+        return `<button class="chip ${d===arr.length?'done':''}" data-jump="${esc(g)}">${esc(g)} <small>${d}/${arr.length}</small></button>`}).join('')}
+    </div>
+    ${S.prev.size||done?'':`<div class="hint"><b>✓</b> = υπάρχει αρκετό (όσο το Par). Για ό,τι είναι λίγο ή τελείωσε, βάλτε την ποσότητα με <b>−</b> / <b>+</b> ή πατήστε τον αριθμό για να γράψετε (π.χ. 0,5).</div>`}
+    ${groups.length?groups.map(([g,arr])=>`
+      <div class="group" id="g-${slug(g)}">
+        <div class="gh"><h3>${esc(g)}</h3><span>${arr.filter(i=>S.lines.get(i.id)?.checked).length}/${arr.length}</span></div>
+        <div class="list">${arr.map(itemRow).join('')}</div>
+      </div>`).join(''):`<div class="empty"><div class="big">✓</div>${S.onlyOpen?'Όλα μετρήθηκαν!':'Δεν βρέθηκε είδος.'}</div>`}
+  `;
+  const toOrder = items.filter(i=>{ const l=S.lines.get(i.id); return l?.checked && orderQty(l.qty,i.par)>0; }).length;
+  action(`<button class="btn block" id="finishBtn">Ολοκλήρωση μέτρησης${toOrder?` · ${toOrder} για παραγγελία`:''}</button>`);
+  $('#finishBtn').onclick=finishCount;
+
+  v.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{ S.group=b.dataset.g; localStorage.setItem('inv_group',S.group); render(); });
+  $('#q').oninput=e=>{ S.q=e.target.value; const pos=e.target.selectionStart; render(true); const n=$('#q'); n.focus(); n.setSelectionRange(pos,pos); };
+  $('#onlyOpen').onclick=()=>{ S.onlyOpen=!S.onlyOpen; render(); };
+  v.querySelectorAll('[data-jump]').forEach(b=>b.onclick=()=>{ if(S.onlyOpen||S.q){ S.onlyOpen=false; S.q=''; render(); }
+    document.getElementById('g-'+slug(b.dataset.jump))?.scrollIntoView({behavior:'smooth'}); });
+  bindItems(v);
+}
+const slug = s => s.normalize('NFD').replace(/[^\wͰ-Ͽ]+/g,'-');
+function itemRow(it){
+  const l=S.lines.get(it.id), qty=l?.qty, checked=!!l?.checked, st=checked?statusOf(qty,it.par):'';
+  const prev=S.prev.get(it.id);
+  const ordTag = checked && orderQty(qty,it.par)>0 ? `<span class="tag ${st}">Παραγγελία ${fmt(orderQty(qty,it.par))}</span>` : checked&&st==='ok'?`<span class="tag ok">Επαρκές</span>`:'';
+  return `<div class="item ${checked?'checked':''} ${st}" data-id="${it.id}">
+    <button class="tick" data-act="tick" aria-label="Μετρήθηκε"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>
+    <div class="nm"><b>${esc(it.product)}</b><small>${esc([it.brand!=='Γενικό'?it.brand:'',it.pack,it.unit].filter(Boolean).join(' · '))}</small>
+      <div class="meta"><span class="tag">Par ${fmt(it.par)}</span>${prev!=null?`<span class="tag">Προηγ. ${fmt(prev)}</span>`:''}${ordTag}</div></div>
+    <div class="step"><button data-act="minus" aria-label="Λιγότερο">−</button><input data-act="qty" inputmode="decimal" value="${fmt(qty)}" placeholder="–"><button data-act="plus" aria-label="Περισσότερο">+</button></div>
+  </div>`;
+}
+function bindItems(root){ root.querySelectorAll('.item').forEach(bindRow); }
+function bindRow(row){ {
+    const it=S.items.find(i=>i.id==row.dataset.id);
+    row.querySelector('[data-act=tick]').onclick=()=>{ const l=S.lines.get(it.id);
+      if(l?.checked) setLine(it,{checked:false,qty:null}); else setLine(it,{checked:true,qty:l?.qty??it.par});
+      patchRow(row,it); };
+    row.querySelector('[data-act=minus]').onclick=()=>{ const q=S.lines.get(it.id)?.qty; setLine(it,{checked:true,qty:q==null?0:Math.max(0,Math.ceil(q)-1)}); patchRow(row,it); };
+    row.querySelector('[data-act=plus]').onclick=()=>{ const q=S.lines.get(it.id)?.qty; setLine(it,{checked:true,qty:q==null?1:Math.floor(q)+1}); patchRow(row,it); };
+    const inp=row.querySelector('[data-act=qty]');
+    inp.onfocus=()=>inp.select();
+    inp.onchange=()=>{ const n=num(inp.value); if(n==null) setLine(it,{checked:false,qty:null}); else setLine(it,{checked:true,qty:n}); patchRow(row,it); };
+  }
+}
+function patchRow(row,it){
+  const tmp=document.createElement('div'); tmp.innerHTML=itemRow(it); const nr=tmp.firstElementChild;
+  row.replaceWith(nr); bindRow(nr);
+  // update progress + chips + action without full rerender
+  const items=activeItems(), done=items.filter(i=>S.lines.get(i.id)?.checked).length;
+  const bar=document.querySelector('.bar i'); if(bar) bar.style.width=(done/items.length*100)+'%';
+  const pb=document.querySelector('.prog b'); if(pb) pb.textContent=`${done} / ${items.length}`;
+  const key=S.group==='location'?'location':'category';
+  document.querySelectorAll('[data-jump]').forEach(c=>{ const arr=items.filter(i=>i[key]===c.dataset.jump), d=arr.filter(i=>S.lines.get(i.id)?.checked).length;
+    c.classList.toggle('done',d===arr.length); c.querySelector('small').textContent=`${d}/${arr.length}`; });
+  const oo=$('#onlyOpen small'); if(oo) oo.textContent=items.length-done;
+  const grp=nr.closest('.group'); if(grp){ const g=grouped(items).find(([k])=>'g-'+slug(k)===grp.id); if(g) grp.querySelector('.gh span').textContent=`${g[1].filter(i=>S.lines.get(i.id)?.checked).length}/${g[1].length}`; }
+  const toOrder=items.filter(i=>{ const l=S.lines.get(i.id); return l?.checked && orderQty(l.qty,i.par)>0; }).length;
+  const fb=$('#finishBtn'); if(fb) fb.textContent=`Ολοκλήρωση μέτρησης${toOrder?` · ${toOrder} για παραγγελία`:''}`;
+}
+async function startCount(){
+  sync('busy');
+  const { data, error } = await sb.from('inv_counts').insert({ status:'draft', started_by:S.user.email.toLowerCase() }).select().single();
+  if(error){ if(/duplicate|unique/i.test(error.message)){ await loadAll(); render(); toast('Υπάρχει ήδη ανοιχτή μέτρηση – συνεχίζετε σε αυτή.'); return; } sync('err'); toast(error.message); return; }
+  S.draft=data; S.lines=new Map(); S.counts.unshift(data); sync('ok'); render();
+}
+async function finishCount(){
+  await flush();
+  const items=activeItems(), open=items.filter(i=>!S.lines.get(i.id)?.checked).length;
+  const ok = await confirmBox('Ολοκλήρωση μέτρησης', open?`<b>${open} είδη</b> δεν έχουν μετρηθεί. Θα καταγραφούν ως «χωρίς μέτρηση» και δεν θα μπουν στην παραγγελία.`:'Όλα τα είδη μετρήθηκαν. Η μέτρηση θα αποθηκευτεί στο ιστορικό.', 'Ολοκλήρωση');
+  if(!ok) return;
+  sync('busy');
+  const { error } = await sb.from('inv_counts').update({ status:'final', finished_at:new Date().toISOString(), finished_by:S.user.email.toLowerCase() }).eq('id', S.draft.id);
+  if(error){ sync('err'); toast(error.message); return; }
+  const id=S.draft.id; await loadAll(); S.tab='order'; S.orderCountId=id;
+  document.querySelectorAll('nav.tabs button').forEach(x=>x.classList.toggle('on',x.dataset.tab==='order'));
+  render(); toast('Η μέτρηση αποθηκεύτηκε ✓');
+}
+
+/* ---------- ORDER ---------- */
+async function getCountData(countId){
+  if(S.draft && countId===S.draft.id) return { count:S.draft, lines:S.lines };
+  const count=S.counts.find(c=>c.id===countId);
+  const { data } = await sb.from('inv_count_lines').select('*').eq('count_id', countId);
+  return { count, lines:new Map((data||[]).map(l=>[l.item_id,l])) };
+}
+async function renderOrder(){
+  const v=$('#view'); action('');
+  const countId = S.orderCountId || S.draft?.id || S.lastFinal?.id;
+  if(!countId){ v.innerHTML=`<h2>Παραγγελία</h2><div class="empty"><div class="big">🧾</div>Κάντε πρώτα μια μέτρηση για να βγει η λίστα παραγγελίας.</div>`; return; }
+  v.innerHTML=`<div class="empty">Φόρτωση…</div>`;
+  const { count, lines } = await getCountData(countId);
+  const isDraft=count.status==='draft';
+  const rows = S.items.map(it=>({ it, l:lines.get(it.id) })).filter(({it,l})=>l?.checked && orderQty(l.qty, l.par_at_count??it.par)>0);
+  const by = new Map(); rows.forEach(r=>{ const k=r.it.category; if(!by.has(k)) by.set(k,[]); by.get(k).push(r); });
+  const groups=[...by.entries()].sort((a,b)=>orderOf(a[0],CAT_ORDER)-orderOf(b[0],CAT_ORDER));
+  const nOrdered=rows.filter(r=>r.l.ordered).length;
+  const when=new Date(count.finished_at||count.started_at).toLocaleDateString('el-GR',{weekday:'short',day:'numeric',month:'short'});
+  v.innerHTML=`<h2>Παραγγελία</h2>
+    <p class="sub">${isDraft?'Από την <b>τρέχουσα μέτρηση</b> (σε εξέλιξη)':'Από τη μέτρηση της <b>'+when+'</b>'} · ${rows.length} είδη${rows.length?` · ${nOrdered} τσεκαρισμένα ως παραγγελμένα`:''}</p>
+    ${rows.length?`<div class="row noprint"><button class="btn" id="shareBtn">Αποστολή</button><button class="btn ghost" id="copyBtn">Αντιγραφή</button><button class="btn ghost" onclick="print()">Εκτύπωση</button></div>
+    <div class="hint noprint">Τσεκάρετε ό,τι έχετε παραγγείλει, ώστε να ξέρει και ο επόμενος.</div>`:''}
+    ${groups.length?groups.map(([g,arr])=>`<div class="group"><div class="gh"><h3>${esc(g)}</h3><span>${arr.length}</span></div><div class="list">
+      ${arr.map(({it,l})=>{ const par=l.par_at_count??it.par, st=statusOf(l.qty,par);
+        return `<div class="oitem ${l.ordered?'ordered':''}" data-id="${it.id}">
+          <button class="tick" data-ord style="${l.ordered?'background:var(--herb);border-color:var(--herb)':''}"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" style="${l.ordered?'opacity:1;transform:none':''}"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>
+          <div class="nm"><b>${esc(it.product)}</b><small>${esc([it.brand!=='Γενικό'?it.brand:'',it.pack].filter(Boolean).join(' · '))}</small>
+          <div class="meta"><span class="tag ${st}">${st==='out'?'Τελείωσε':'Έχουμε '+fmt(l.qty)}</span><span class="tag">Par ${fmt(par)}</span></div></div>
+          <div class="q">${fmt(orderQty(l.qty,par))}<small>${esc(it.unit||'')}</small></div></div>`}).join('')}
+    </div></div>`).join(''):`<div class="empty"><div class="big">👌</div>Τίποτα για παραγγελία – όλα είναι πάνω από το Par.</div>`}
+    ${S.counts.filter(c=>c.status==='final').length>1||S.draft?`<p class="sub noprint" style="text-align:center"><button class="link" id="pickCount">Άλλη μέτρηση…</button></p>`:''}`;
+
+  const text = ()=>`ΠΑΡΑΓΓΕΛΙΑ ΚΟΥΖΙΝΑΣ – ${when}\n`+groups.map(([g,arr])=>`\n▸ ${g}\n`+arr.map(({it,l})=>`• ${it.product}${it.brand&&it.brand!=='Γενικό'?' ('+it.brand+')':''}: ${fmt(orderQty(l.qty,l.par_at_count??it.par))} ${it.unit||''}`).join('\n')).join('\n');
+  $('#copyBtn')?.addEventListener('click',async()=>{ try{ await navigator.clipboard.writeText(text()); toast('Αντιγράφηκε'); }catch{ toast('Δεν επιτράπηκε η αντιγραφή'); } });
+  $('#shareBtn')?.addEventListener('click',async()=>{ const t=text(); if(navigator.share){ try{ await navigator.share({text:t}); }catch{} } else { open('https://wa.me/?text='+encodeURIComponent(t)); } });
+  $('#pickCount')?.addEventListener('click',()=>pickCount());
+  v.querySelectorAll('[data-ord]').forEach(b=>b.onclick=async()=>{ const id=+b.closest('.oitem').dataset.id, l=lines.get(id); l.ordered=!l.ordered;
+    if(isDraft){ S.lines.set(id,l); queueSave(id); }
+    else { sync('busy'); const {error}=await sb.from('inv_count_lines').update({ordered:l.ordered}).eq('count_id',countId).eq('item_id',id); sync(error?'err':'ok'); }
+    renderOrder(); });
+}
+function pickCount(){
+  const list=S.counts.slice(0,20);
+  const s=sheet(`<h3>Επιλογή μέτρησης</h3><div class="list" style="margin-top:10px">${list.map(c=>histRow(c)).join('')}</div>`);
+  s.querySelectorAll('[data-count]').forEach(b=>b.onclick=()=>{ S.orderCountId=b.dataset.count; s.remove(); renderOrder(); });
+}
+
+/* ---------- HISTORY ---------- */
+function histRow(c, sum){
+  const d=new Date(c.finished_at||c.started_at);
+  return `<button class="hist" data-count="${c.id}">
+    <div class="d"><b>${d.getDate()}</b><small>${d.toLocaleDateString('el-GR',{month:'short'})}</small></div>
+    <div class="x"><b>${d.toLocaleDateString('el-GR',{weekday:'long'})} ${d.toLocaleTimeString('el-GR',{hour:'2-digit',minute:'2-digit'})}</b>
+    <small>${esc(c.finished_by||c.started_by||'')}${sum?` · ${sum.counted} μετρημένα · ${sum.to_order} για παραγγελία`:''}</small></div>
+    ${c.status==='draft'?'<span class="badge">Σε εξέλιξη</span>':''}</button>`;
+}
+async function renderHistory(){
+  const v=$('#view'); action('');
+  v.innerHTML=`<h2>Ιστορικό</h2><p class="sub">Κάθε ολοκληρωμένη μέτρηση μένει αποθηκευμένη: τι είχαμε και πόσο.</p><div class="empty">Φόρτωση…</div>`;
+  const { data:sums, error } = await sb.from('inv_count_summary').select('*').order('started_at',{ascending:false}).limit(60);
+  if(error){ toast(error.message); return; }
+  v.innerHTML=`<h2>Ιστορικό</h2><p class="sub">Κάθε ολοκληρωμένη μέτρηση μένει αποθηκευμένη: τι είχαμε και πόσο.</p>
+    ${sums.length?`<div class="list">${sums.map(s=>histRow(s,s)).join('')}</div>`:'<div class="empty"><div class="big">🗂️</div>Δεν υπάρχουν ακόμα μετρήσεις.</div>'}
+    <div class="section">Ιστορικό ανά είδος</div>
+    <input class="search" id="hq" placeholder="Γράψτε είδος, π.χ. μαγιονέζα" style="width:100%" type="search"><div id="hres" style="margin-top:10px"></div>`;
+  v.querySelectorAll('[data-count]').forEach(b=>b.onclick=()=>openCount(b.dataset.count));
+  $('#hq').oninput=e=>itemHistory(e.target.value);
+}
+async function openCount(id){
+  const { count, lines } = await getCountData(id);
+  const rows=S.items.map(it=>({it,l:lines.get(it.id)}));
+  const by=new Map(); rows.forEach(r=>{ if(!by.has(r.it.location)) by.set(r.it.location,[]); by.get(r.it.location).push(r); });
+  const groups=[...by.entries()].sort((a,b)=>orderOf(a[0],LOC_ORDER)-orderOf(b[0],LOC_ORDER));
+  const d=new Date(count.finished_at||count.started_at);
+  const s=sheet(`<h3>Μέτρηση ${d.toLocaleDateString('el-GR',{weekday:'long',day:'numeric',month:'long'})}</h3>
+    <p class="sub">${esc(count.finished_by||count.started_by||'')} · ${count.status==='draft'?'σε εξέλιξη':'ολοκληρώθηκε '+d.toLocaleTimeString('el-GR',{hour:'2-digit',minute:'2-digit'})}</p>
+    <div class="row"><button class="btn" data-o>Λίστα παραγγελίας</button>${S.me.role==='admin'&&count.status==='final'?'<button class="btn danger" data-del>Διαγραφή</button>':''}</div>
+    ${groups.map(([g,arr])=>`<div class="group"><div class="gh"><h3>${esc(g)}</h3></div><div class="list">${arr.map(({it,l})=>{ const par=l?.par_at_count??it.par, st=l?.checked?statusOf(l.qty,par):'';
+      return `<div class="srow"><div class="nm"><b style="font-size:14px">${esc(it.product)}</b><small>Par ${fmt(par)} · ${esc(it.unit||'')}</small></div>
+      <span class="tag ${st}">${l?.checked?fmt(l.qty):'—'}</span></div>`}).join('')}</div></div>`).join('')}`);
+  s.querySelector('[data-o]').onclick=()=>{ s.remove(); S.orderCountId=id; S.tab='order'; document.querySelectorAll('nav.tabs button').forEach(x=>x.classList.toggle('on',x.dataset.tab==='order')); render(); };
+  s.querySelector('[data-del]')?.addEventListener('click',async()=>{ if(!await confirmBox('Διαγραφή μέτρησης','Η μέτρηση θα σβηστεί οριστικά από το ιστορικό.','Διαγραφή',true)) return;
+    const {error}=await sb.from('inv_counts').delete().eq('id',id); if(error){toast(error.message);return;} s.remove(); await loadAll(); renderHistory(); toast('Διαγράφηκε'); });
+}
+let hqT;
+function itemHistory(q){
+  clearTimeout(hqT); hqT=setTimeout(async()=>{
+    const box=$('#hres'); q=q.trim().toLowerCase(); if(q.length<2){ box.innerHTML=''; return; }
+    const found=S.items.filter(i=>i.product.toLowerCase().includes(q)).slice(0,3);
+    if(!found.length){ box.innerHTML='<p class="sub">Δεν βρέθηκε.</p>'; return; }
+    const { data } = await sb.from('inv_count_lines').select('item_id,qty,checked,count_id,inv_counts!inner(started_at,finished_at,status)').in('item_id',found.map(f=>f.id)).eq('checked',true).eq('inv_counts.status','final').order('updated_at',{ascending:false}).limit(60);
+    box.innerHTML=found.map(it=>{ const rows=(data||[]).filter(r=>r.item_id===it.id).slice(0,10);
+      return `<div class="card" style="margin-bottom:10px"><b>${esc(it.product)}</b> <small style="color:var(--muted)">· Par ${fmt(it.par)} ${esc(it.unit||'')}</small>
+      ${rows.length?`<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px">${rows.map(r=>{ const d=new Date(r.inv_counts.finished_at||r.inv_counts.started_at);
+        return `<span class="tag ${statusOf(r.qty,it.par)}">${d.getDate()}/${d.getMonth()+1}: ${fmt(r.qty)}</span>`}).join('')}</div>`:'<p class="sub" style="margin:8px 0 0">Καμία μέτρηση ακόμα.</p>'}</div>`; }).join('');
+  },300);
+}
+
+/* ---------- SETTINGS ---------- */
+async function renderSettings(){
+  const v=$('#view'); action(''); const admin=S.me.role==='admin';
+  const items=[...S.items].sort((a,b)=>orderOf(a.location,LOC_ORDER)-orderOf(b.location,LOC_ORDER)||a.sort_no-b.sort_no);
+  const lm=new Map(); items.forEach(i=>{ if(!lm.has(i.location)) lm.set(i.location,[]); lm.get(i.location).push(i); });
+  const locs=[...lm.entries()];
+  let staffHtml='';
+  if(admin){ const { data } = await sb.from('inv_staff').select('*').order('created_at'); S.staff=data||[];
+    staffHtml=`<div class="section">Προσωπικό</div><div class="list">${S.staff.map(p=>`<div class="srow"><div class="nm"><b>${esc(p.name||p.email)}</b><small>${esc(p.email)} · ${p.role==='admin'?'Διαχειριστής':'Προσωπικό'}</small></div>
+      ${p.email!==S.user.email.toLowerCase()?`<button class="link" style="color:var(--red)" data-rm="${esc(p.email)}">Αφαίρεση</button>`:'<span class="tag ok">Εσείς</span>'}</div>`).join('')}</div>
+      <form class="card" id="addStaff" style="margin-top:10px"><div class="field"><label>Email</label><input name="email" type="email" required></div>
+      <div class="field"><label>Όνομα</label><input name="name"></div>
+      <div class="field"><label>Ρόλος</label><select name="role"><option value="staff">Προσωπικό (μετράει, αλλάζει Par)</option><option value="admin">Διαχειριστής (+ είδη, προσωπικό, διαγραφές)</option></select></div>
+      <button class="btn block">Προσθήκη</button><p class="sub" style="margin:10px 0 0">Μετά ο συνάδελφος ανοίγει την εφαρμογή και πατάει «Νέος λογαριασμός» με το ίδιο email.</p></form>`; }
+
+  v.innerHTML=`<h2>Ρυθμίσεις</h2><p class="sub">${esc(S.me.name||S.user.email)} · ${admin?'Διαχειριστής':'Προσωπικό'}</p>
+    <div class="section">Είδη & ελάχιστο απόθεμα (Par)</div>
+    <input class="search" id="sq" placeholder="Αναζήτηση είδους…" style="width:100%;margin-bottom:10px" type="search">
+    <div id="slist">${locs.map(([g,arr])=>`<div class="group" data-grp><div class="gh"><h3>${esc(g)}</h3></div><div class="list">${arr.map(it=>`
+      <div class="srow" data-id="${it.id}" data-name="${esc((it.product+' '+(it.brand||'')).toLowerCase())}" style="${it.active?'':'opacity:.45'}">
+        <div class="nm"><b style="font-size:14px">${esc(it.product)}</b><small>${esc([it.brand,it.pack,it.unit].filter(Boolean).join(' · '))}${it.active?'':' · ανενεργό'}</small></div>
+        <div style="display:flex;align-items:center;gap:8px">${admin?`<button class="link" data-edit style="font-size:13px">Επεξ.</button>`:''}<input class="par" inputmode="decimal" value="${fmt(it.par)}" aria-label="Par"></div>
+      </div>`).join('')}</div></div>`).join('')}</div>
+    ${admin?`<button class="btn block ghost" id="addItem" style="margin-top:6px">+ Νέο είδος</button>`:''}
+    ${staffHtml}
+    <div class="section">Λογαριασμός</div>
+    <button class="btn block ghost" data-logout>Αποσύνδεση</button>`;
+
+  $('#sq').oninput=e=>{ const q=e.target.value.trim().toLowerCase();
+    v.querySelectorAll('#slist .srow').forEach(r=>r.classList.toggle('hidden', !!q && !r.dataset.name.includes(q)));
+    v.querySelectorAll('#slist [data-grp]').forEach(g=>g.classList.toggle('hidden', !g.querySelector('.srow:not(.hidden)'))); };
+  v.querySelectorAll('input.par').forEach(inp=>inp.onchange=async()=>{ const id=+inp.closest('.srow').dataset.id, n=num(inp.value), it=S.items.find(i=>i.id===id);
+    if(n==null){ inp.value=fmt(it.par); return; } sync('busy');
+    const { error } = await sb.from('inv_items').update({ par:n, updated_at:new Date().toISOString() }).eq('id',id);
+    if(error){ sync('err'); toast(error.message); inp.value=fmt(it.par); return; } it.par=n; sync('ok'); toast(`Par «${it.product}» → ${fmt(n)}`); });
+  v.querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>editItem(S.items.find(i=>i.id==b.closest('.srow').dataset.id)));
+  $('#addItem')?.addEventListener('click',()=>editItem(null));
+  $('#addStaff')?.addEventListener('submit',async e=>{ e.preventDefault(); const f=new FormData(e.target);
+    const { error } = await sb.from('inv_staff').insert({ email:f.get('email').trim().toLowerCase(), name:f.get('name').trim()||null, role:f.get('role') });
+    if(error){ toast(/duplicate/.test(error.message)?'Υπάρχει ήδη.':error.message); return; } toast('Προστέθηκε'); renderSettings(); });
+  v.querySelectorAll('[data-rm]').forEach(b=>b.onclick=async()=>{ if(!await confirmBox('Αφαίρεση πρόσβασης',`Το ${esc(b.dataset.rm)} δεν θα μπορεί πλέον να μπει στην εφαρμογή.`,'Αφαίρεση',true)) return;
+    const { error } = await sb.from('inv_staff').delete().eq('email', b.dataset.rm); if(error){ toast(error.message); return; } renderSettings(); });
+}
+function editItem(it){
+  const locs=[...new Set([...LOC_ORDER,...S.items.map(i=>i.location)])], cats=[...new Set([...CAT_ORDER,...S.items.map(i=>i.category)])];
+  const s=sheet(`<h3>${it?'Επεξεργασία είδους':'Νέο είδος'}</h3><form id="itf" style="margin-top:12px">
+    <div class="field"><label>Προϊόν</label><input name="product" required value="${esc(it?.product||'')}"></div>
+    <div class="field"><label>Μάρκα</label><input name="brand" value="${esc(it?.brand||'Γενικό')}"></div>
+    <div class="field"><label>Χώρος</label><select name="location">${locs.map(l=>`<option ${it?.location===l?'selected':''}>${esc(l)}</option>`).join('')}</select></div>
+    <div class="field"><label>Κατηγορία</label><select name="category">${cats.map(c=>`<option ${it?.category===c?'selected':''}>${esc(c)}</option>`).join('')}</select></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr 90px;gap:10px">
+      <div class="field"><label>Συσκευασία</label><input name="pack" value="${esc(it?.pack||'')}"></div>
+      <div class="field"><label>Μονάδα</label><input name="unit" value="${esc(it?.unit||'')}"></div>
+      <div class="field"><label>Par</label><input name="par" inputmode="decimal" value="${fmt(it?.par??1)}" required></div></div>
+    ${it?`<label style="display:flex;gap:10px;align-items:center;margin:4px 0 14px;font-weight:600"><input type="checkbox" name="active" ${it.active?'checked':''} style="width:20px;height:20px"> Ενεργό (εμφανίζεται στη μέτρηση)</label>`:''}
+    <div class="row"><button type="button" class="btn ghost" data-x>Άκυρο</button><button class="btn">Αποθήκευση</button></div></form>`);
+  s.querySelector('[data-x]').onclick=()=>s.remove();
+  s.querySelector('#itf').onsubmit=async e=>{ e.preventDefault(); const f=new FormData(e.target);
+    const row={ product:f.get('product').trim(), brand:f.get('brand').trim()||null, location:f.get('location'), category:f.get('category'),
+      pack:f.get('pack').trim()||null, unit:f.get('unit').trim()||null, par:num(f.get('par'))??1, updated_at:new Date().toISOString() };
+    if(it) row.active=!!f.get('active'); else row.sort_no=Math.max(0,...S.items.map(i=>i.sort_no))+1;
+    const { error } = it ? await sb.from('inv_items').update(row).eq('id',it.id) : await sb.from('inv_items').insert(row);
+    if(error){ toast(error.message); return; } s.remove(); await loadAll(); renderSettings(); toast('Αποθηκεύτηκε'); };
+}
+</script>
+</body>
+</html>
